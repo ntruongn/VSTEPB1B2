@@ -15,6 +15,14 @@ document.addEventListener("DOMContentLoaded", () => {
         userAnswers: {}, // Format: { questionId: selectedIndex }
         isSubmitted: false,
         
+        // Reading Timer State
+        readingTimer: {
+            interval: null,
+            remainingSeconds: 3600, // 1 hour = 3600 seconds
+            isPaused: false,
+            isFinished: false
+        },
+        
         // Media Recorder State (Speaking)
         mediaRecorder: null,
         audioChunks: [],
@@ -163,6 +171,11 @@ document.addEventListener("DOMContentLoaded", () => {
         elements.listView.classList.remove("active");
         elements.examView.classList.remove("active");
         
+        // Stop reading timer when leaving exam view
+        if (viewName !== "exam") {
+            stopReadingTimer();
+        }
+        
         // Toggle body class for distraction-free exam layout
         if (viewName === "exam") {
             document.body.classList.add("in-exam");
@@ -257,6 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 6. Load single exam content
     async function loadExam(category, id) {
         try {
+            stopReadingTimer();
             state.userAnswers = {};
             state.isSubmitted = false;
             state.currentExamId = id;
@@ -297,6 +311,25 @@ document.addEventListener("DOMContentLoaded", () => {
             state.currentReadingPartIdx = 0;
             state.hoverTransActive = false;
             
+            // Build Reading Timer Widget (1-hour countdown)
+            const timerWidget = document.createElement("div");
+            timerWidget.className = "reading-timer-widget";
+            timerWidget.id = "reading-timer-widget";
+            timerWidget.innerHTML = `
+                <div class="timer-badge" id="reading-timer-badge" title="Thời gian làm bài phần thi Đọc">
+                    <i data-lucide="clock"></i>
+                    <span class="timer-label">Đồng hồ:</span>
+                    <span class="timer-display" id="reading-timer-display">60:00</span>
+                </div>
+                <button class="btn-timer-action" id="btn-timer-pause" title="Tạm dừng / Tiếp tục đếm ngược">
+                    <i data-lucide="pause" id="timer-pause-icon"></i>
+                </button>
+                <button class="btn-timer-action" id="btn-timer-reset" title="Đặt lại 60 phút">
+                    <i data-lucide="rotate-ccw"></i>
+                </button>
+            `;
+            elements.examActionButtons.appendChild(timerWidget);
+            
             // Header Toggle buttons: Hover Translation Toggle
             const btnTranslation = document.createElement("button");
             btnTranslation.className = "btn-toggle-tool";
@@ -331,6 +364,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             };
             elements.examActionButtons.appendChild(btnTranslation);
+
+            // Bind timer events & start 1-hour timer
+            setTimeout(() => {
+                const btnPause = document.getElementById("btn-timer-pause");
+                const btnReset = document.getElementById("btn-timer-reset");
+                if (btnPause) btnPause.onclick = togglePauseReadingTimer;
+                if (btnReset) {
+                    btnReset.onclick = () => {
+                        if (confirm("Bạn có muốn đặt lại đồng hồ đếm ngược về 60 phút?")) {
+                            resetReadingTimer();
+                        }
+                    };
+                }
+            }, 0);
+
+            startReadingTimer(3600);
             
             // Build the tabs for Parts
             const tabsHtml = `
@@ -1620,20 +1669,101 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // 7.5 Reading Timer Management Functions
+    function startReadingTimer(seconds = 3600) {
+        stopReadingTimer();
+        state.readingTimer.remainingSeconds = seconds;
+        state.readingTimer.isPaused = false;
+        state.readingTimer.isFinished = false;
+        
+        updateReadingTimerUI();
+        
+        state.readingTimer.interval = setInterval(() => {
+            if (state.readingTimer.isPaused || state.readingTimer.isFinished) return;
+            
+            if (state.readingTimer.remainingSeconds > 0) {
+                state.readingTimer.remainingSeconds--;
+                updateReadingTimerUI();
+                
+                if (state.readingTimer.remainingSeconds === 0) {
+                    state.readingTimer.isFinished = true;
+                    stopReadingTimer();
+                    updateReadingTimerUI();
+                    submitQuiz(true);
+                    alert("⏰ Hết giờ làm bài phần thi Đọc (60 phút)! Bài thi của bạn đã được hệ thống tự động nộp.");
+                }
+            }
+        }, 1000);
+    }
+
+    function stopReadingTimer() {
+        if (state.readingTimer.interval) {
+            clearInterval(state.readingTimer.interval);
+            state.readingTimer.interval = null;
+        }
+    }
+
+    function togglePauseReadingTimer() {
+        if (state.readingTimer.isFinished) return;
+        state.readingTimer.isPaused = !state.readingTimer.isPaused;
+        updateReadingTimerUI();
+    }
+
+    function resetReadingTimer() {
+        startReadingTimer(3600);
+    }
+
+    function updateReadingTimerUI() {
+        const timerWidget = document.getElementById("reading-timer-widget");
+        const displayEl = document.getElementById("reading-timer-display");
+        const pauseBtn = document.getElementById("btn-timer-pause");
+        if (!displayEl || !timerWidget) return;
+
+        const secs = state.readingTimer.remainingSeconds;
+        const mins = Math.floor(secs / 60);
+        const remainingSecs = secs % 60;
+
+        displayEl.textContent = `${String(mins).padStart(2, '0')}:${String(remainingSecs).padStart(2, '0')}`;
+
+        timerWidget.classList.remove("timer-warning", "timer-critical", "timer-paused", "timer-finished");
+
+        if (state.readingTimer.isFinished) {
+            timerWidget.classList.add("timer-finished");
+        } else if (state.readingTimer.isPaused) {
+            timerWidget.classList.add("timer-paused");
+        } else if (secs <= 300 && secs > 0) {
+            timerWidget.classList.add("timer-critical");
+        } else if (secs <= 600 && secs > 0) {
+            timerWidget.classList.add("timer-warning");
+        }
+
+        if (pauseBtn) {
+            pauseBtn.innerHTML = `<i data-lucide="${state.readingTimer.isPaused ? 'play' : 'pause'}" id="timer-pause-icon"></i>`;
+            pauseBtn.title = state.readingTimer.isPaused ? "Tiếp tục đếm ngược" : "Tạm dừng đếm ngược";
+        }
+
+        lucide.createIcons();
+    }
+
     // 8. Quiz Submission Logic
-    function submitQuiz() {
+    function submitQuiz(isAutoSubmit = false) {
         if (state.isSubmitted) return;
         
         const questions = state.currentExamData.questions || [];
         
         // Warning confirmation check if not all questions were answered
         const answeredCount = Object.keys(state.userAnswers).length;
-        if (answeredCount < questions.length) {
+        if (!isAutoSubmit && answeredCount < questions.length) {
             const confirmSubmit = confirm(`Bạn mới trả lời được ${answeredCount}/${questions.length} câu hỏi. Bạn có chắc chắn muốn nộp bài?`);
             if (!confirmSubmit) return;
         }
         
         state.isSubmitted = true;
+        stopReadingTimer();
+        if (state.readingTimer) {
+            state.readingTimer.isFinished = true;
+            updateReadingTimerUI();
+        }
         
         // Lock submit button
         const submitBtn = document.getElementById("submit-quiz-btn");

@@ -2405,4 +2405,139 @@ body {
     }
 }
 
+/* ========================================================================
+   Reading Countdown Timer Widget
+   ======================================================================== */
+.reading-timer-widget {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+    border-radius: 0.85rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    transition: all var(--transition-fast);
+}
+
+.timer-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--color-primary);
+    user-select: none;
+}
+
+.timer-badge i {
+    width: 1.15rem;
+    height: 1.15rem;
+    color: var(--color-primary);
+    transition: color var(--transition-fast);
+}
+
+.timer-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.timer-display {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+    min-width: 3.25rem;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+}
+
+/* Timer Warning State (<= 10 mins) */
+.reading-timer-widget.timer-warning {
+    border-color: var(--color-warning);
+    background-color: var(--color-warning-bg);
+}
+
+.reading-timer-widget.timer-warning .timer-badge,
+.reading-timer-widget.timer-warning .timer-badge i {
+    color: var(--color-warning);
+}
+
+/* Timer Critical State (<= 5 mins) */
+.reading-timer-widget.timer-critical {
+    border-color: var(--color-danger);
+    background-color: var(--color-danger-bg);
+    animation: timerPulse 1.5s infinite;
+}
+
+.reading-timer-widget.timer-critical .timer-badge,
+.reading-timer-widget.timer-critical .timer-badge i {
+    color: var(--color-danger);
+}
+
+/* Timer Paused State */
+.reading-timer-widget.timer-paused {
+    opacity: 0.75;
+    border-style: dashed;
+}
+
+.reading-timer-widget.timer-paused .timer-display {
+    animation: blink 1.2s infinite;
+}
+
+/* Timer Finished State */
+.reading-timer-widget.timer-finished {
+    border-color: var(--text-muted);
+    opacity: 0.7;
+}
+
+@keyframes timerPulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+    70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.btn-timer-action {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+}
+
+.btn-timer-action:hover {
+    background-color: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    border-color: var(--text-muted);
+}
+
+.btn-timer-action i {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
+@media (max-width: 600px) {
+    .timer-label {
+        display: none;
+    }
+    .reading-timer-widget {
+        padding: 0.25rem 0.4rem 0.25rem 0.5rem;
+    }
+}
+
+
 
