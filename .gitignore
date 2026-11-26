@@ -19,6 +19,8 @@ site/
 
 # Python virtual environment & cache
 .venv/
+venv/
+user_data/
 __pycache__/
 *.pyc
 

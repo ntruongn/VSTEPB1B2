@@ -3,187 +3,791 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>VSTEP Practice Portal - Luyện thi VSTEP</title>
-    <!-- Google Fonts -->
+    <meta name="description" content="Hệ thống Luyện đề và Thi thử chứng chỉ tiếng Anh VSTEP B1, B2, C1 trực tuyến 4 kỹ năng Nghe - Nói - Đọc - Viết.">
+    <title>VSTEP Pro — Luyện đề & Thi thử VSTEP B1 • B2 • C1</title>
+    <!-- Google Fonts: Plus Jakarta Sans + Be Vietnam Pro + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons (CDN) -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Vector Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Custom CSS -->
+    <!-- Chart.js for Dashboard Analytics (graceful offline fallback in JS) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- 3-Layer Design Tokens & Application Styles -->
+    <link rel="stylesheet" href="static/css/tokens.css">
     <link rel="stylesheet" href="static/css/styles.css">
 </head>
 <body>
+    <!-- Accessibility Skip Link -->
+    <a href="#main-content" class="skip-link">Chuyển đến nội dung chính</a>
+    <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- App Shell -->
-    <div class="app-shell">
-        
-        <!-- Header -->
-        <header class="app-header">
-            <div class="header-container">
-                <div class="logo-area" id="btn-logo-home">
-                    <div class="logo-icon">
-                        <i data-lucide="graduation-cap"></i>
-                    </div>
-                    <div class="logo-text">
-                        <span class="brand-vstep">VSTEP</span>
-                        <span class="brand-portal">PORTAL</span>
-                    </div>
+    <!-- =====================================================================
+         APP SHELL (Sidebar + Topbar + Main Content + Mobile Bottom Nav)
+         ===================================================================== -->
+    <div class="app-layout" id="app-layout">
+
+        <!-- Desktop Persistent Sidebar -->
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Điều hướng chính">
+            <div class="sidebar-brand" id="btn-logo-home" role="button" tabindex="0" aria-label="Về trang Luyện đề VSTEP Pro">
+                <div class="brand-mark">
+                    <i data-lucide="graduation-cap" aria-hidden="true"></i>
                 </div>
-                
-                <div class="header-actions">
-                    <button class="theme-toggle" id="theme-toggle-btn" title="Chuyển chế độ Sáng/Tối">
-                        <i data-lucide="sun" class="sun-icon"></i>
-                        <i data-lucide="moon" class="moon-icon"></i>
-                    </button>
-                    <div class="user-badge">
-                        <div class="avatar">VIP</div>
-                        <span class="user-name">Ngoc-Truong Nguyen</span>
-                    </div>
+                <div class="brand-copy">
+                    <span class="brand-title">VSTEP PRO</span>
+                    <span class="brand-subtitle">B1 • B2 • C1 PLATFORM</span>
                 </div>
             </div>
-        </header>
 
-        <!-- Main Content Area -->
-        <main class="app-main">
-            <div class="main-container">
-                
-                <!-- View 1: Dashboard -->
-                <section id="dashboard-view" class="view-section active">
-                    <div class="hero-section">
-                        <h1>Nâng tầm kỹ năng tiếng Anh</h1>
-                        <p>Luyện tập 4 kỹ năng Nghe - Nói - Đọc - Viết với kho đề thi VSTEP phong phú đã được cào đầy đủ lời giải chi tiết.</p>
-                    </div>
-                    
-                    <div class="skills-grid">
-                        <!-- Reading Card -->
-                        <div class="skill-card card-reading" data-category="reading">
-                            <div class="card-glow"></div>
-                            <div class="card-icon">
-                                <i data-lucide="book-open"></i>
-                            </div>
-                            <h3>Đề thi ĐỌC</h3>
-                            <p class="description">Phát triển từ vựng và tư duy phân tích đoạn văn thông qua 52 đề đọc chuyên sâu.</p>
-                            <div class="card-stats">
-                                <span class="stats-num" id="reading-count">--</span> đề thi sẵn có
-                            </div>
-                            <button class="btn-start-skill">Luyện tập <i data-lucide="arrow-right"></i></button>
-                        </div>
-                        
-                        <!-- Listening Card -->
-                        <div class="skill-card card-listening" data-category="listening">
-                            <div class="card-glow"></div>
-                            <div class="card-icon">
-                                <i data-lucide="headphones"></i>
-                            </div>
-                            <h3>Đề thi NGHE</h3>
-                            <p class="description">Luyện nghe hội thoại và bài nói độc thoại kèm audio và transcript chuẩn VSTEP.</p>
-                            <div class="card-stats">
-                                <span class="stats-num" id="listening-count">--</span> đề thi sẵn có
-                            </div>
-                            <button class="btn-start-skill">Luyện tập <i data-lucide="arrow-right"></i></button>
-                        </div>
+            <div class="sidebar-section-label">KHÔNG GIAN HỌC TẬP</div>
+            <nav class="sidebar-nav" aria-label="Danh mục chức năng">
+                <a href="#/dashboard" class="sidebar-link" data-nav="dashboard">
+                    <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+                    <span>Tổng quan lộ trình</span>
+                </a>
+                <a href="#/practice" class="sidebar-link active" data-nav="practice">
+                    <i data-lucide="book-open-check" aria-hidden="true"></i>
+                    <span>Luyện đề kỹ năng</span>
+                    <span class="nav-count-badge" id="nav-badge-total">112</span>
+                </a>
+                <a href="#/mock" class="sidebar-link" data-nav="mock">
+                    <i data-lucide="monitor-play" aria-hidden="true"></i>
+                    <span>Thi thử 4 kỹ năng</span>
+                </a>
+                <a href="#/notebook" class="sidebar-link" data-nav="notebook">
+                    <i data-lucide="bookmark-check" aria-hidden="true"></i>
+                    <span>Sổ tay từ vựng</span>
+                    <span class="nav-count-badge subtle" id="nav-badge-vocab">0</span>
+                </a>
+                <a href="#/history" class="sidebar-link" data-nav="history">
+                    <i data-lucide="history" aria-hidden="true"></i>
+                    <span>Lịch sử & Dữ liệu</span>
+                </a>
+            </nav>
 
-                        <!-- Writing Card -->
-                        <div class="skill-card card-writing" data-category="writing">
-                            <div class="card-glow"></div>
-                            <div class="card-icon">
-                                <i data-lucide="pen-tool"></i>
-                            </div>
-                            <h3>Đề thi VIẾT</h3>
-                            <p class="description">Thực hành viết thư và bài luận nghị luận xã hội kèm bản dịch hướng dẫn.</p>
-                            <div class="card-stats">
-                                <span class="stats-num" id="writing-count">--</span> đề thi sẵn có
-                            </div>
-                            <button class="btn-start-skill">Luyện tập <i data-lucide="arrow-right"></i></button>
-                        </div>
-
-                        <!-- Speaking Card -->
-                        <div class="skill-card card-speaking" data-category="speaking">
-                            <div class="card-glow"></div>
-                            <div class="card-icon">
-                                <i data-lucide="mic"></i>
-                            </div>
-                            <h3>Đề thi NÓI</h3>
-                            <p class="description">Luyện nói 3 phần thi chính thức, kèm bộ công cụ ghi âm trực tiếp trên web.</p>
-                            <div class="card-stats">
-                                <span class="stats-num" id="speaking-count">--</span> đề thi sẵn có
-                            </div>
-                            <button class="btn-start-skill">Luyện tập <i data-lucide="arrow-right"></i></button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- View 2: Exam List -->
-                <section id="list-view" class="view-section">
-                    <div class="view-header">
-                        <button class="btn-back" id="btn-list-back">
-                            <i data-lucide="chevron-left"></i> Quay lại
-                        </button>
-                        <h2 id="list-title">Đề thi ĐỌC</h2>
-                    </div>
-                    
-                    <div class="search-filter-area">
-                        <div class="search-box">
-                            <i data-lucide="search"></i>
-                            <input type="text" id="search-exam-input" placeholder="Tìm kiếm mã đề...">
-                        </div>
-                    </div>
-
-                    <div class="exams-list-grid" id="exams-grid-container">
-                        <!-- Exam cards generated by JS -->
-                    </div>
-                </section>
-
-                <!-- View 3: Exam Practice Area -->
-                <section id="exam-view" class="view-section">
-                    
-                    <!-- Subnavbar header -->
-                    <div class="exam-header">
-                        <div class="header-left">
-                            <button class="btn-back" id="btn-exam-back">
-                                <i data-lucide="chevron-left"></i> Thoát đề
-                            </button>
-                            <div class="exam-info">
-                                <h2 id="exam-current-title">Luyện đề Đọc mã số 01</h2>
-                                <span id="exam-current-id" class="badge">#ID-01</span>
-                            </div>
-                        </div>
-                        
-                        <div class="header-right" id="exam-action-buttons">
-                            <!-- Toggle buttons (Passage translation/transcript) generated here -->
-                        </div>
-                    </div>
-
-                    <!-- Split container for practice layout -->
-                    <div class="exam-workspace" id="exam-workspace-layout">
-                        <!-- Layout structure is injected dynamically by JavaScript depending on category -->
-                    </div>
-                </section>
-
-            </div>
-        </main>
-    </div>
-
-    <!-- Popup Offcanvas elements -->
-    <div class="offcanvas" id="offcanvas-panel">
-        <div class="offcanvas-content">
-            <div class="offcanvas-header">
-                <h3 id="offcanvas-title">Bản dịch tiếng Việt</h3>
-                <button class="offcanvas-close" id="offcanvas-close-btn">
-                    <i data-lucide="x"></i>
+            <!-- Sidebar Goal Card -->
+            <div class="sidebar-goal-card">
+                <div class="goal-card-head">
+                    <span class="goal-label">Mục tiêu đầu ra</span>
+                    <span class="goal-band-pill" id="sidebar-target-pill">Bậc 4 (B2)</span>
+                </div>
+                <div class="goal-progress-track" role="progressbar" aria-label="Tiến độ hoàn thành kho đề" aria-valuemin="0" aria-valuemax="112" aria-valuenow="0" id="sidebar-progress-bar">
+                    <div class="goal-progress-fill" id="sidebar-progress-fill" style="width: 0%;"></div>
+                </div>
+                <div class="goal-card-foot">
+                    <span id="sidebar-done-text">0 / 112 bộ đề hoàn thành</span>
+                </div>
+                <button type="button" class="btn-sidebar-check" id="btn-sidebar-device">
+                    <i data-lucide="sliders" aria-hidden="true"></i>
+                    <span>Kiểm tra Tai nghe & Mic</span>
                 </button>
             </div>
-            <div class="offcanvas-body" id="offcanvas-body-content">
-                <!-- Translation content loaded here -->
-            </div>
+        </aside>
+
+        <!-- Main Viewport Column -->
+        <div class="app-viewport">
+
+            <!-- Sticky Topbar (Hidden in Distraction-Free Exam Mode) -->
+            <header class="app-topbar" id="app-topbar">
+                <div class="topbar-left">
+                    <div class="mobile-brand-inline" id="btn-mobile-logo">
+                        <div class="brand-mark sm">
+                            <i data-lucide="graduation-cap" aria-hidden="true"></i>
+                        </div>
+                        <span class="brand-title">VSTEP PRO</span>
+                    </div>
+                    <div class="topbar-search-shortcut" id="btn-focus-search" role="button" tabindex="0" aria-label="Tìm kiếm nhanh đề thi (Nhấn phím gạch chéo)">
+                        <i data-lucide="search" aria-hidden="true"></i>
+                        <span>Tìm nhanh mã đề, chủ đề bài đọc/nghe...</span>
+                        <kbd>/</kbd>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <button type="button" class="btn-topbar-action" id="btn-open-device-check" aria-label="Kiểm tra Tai nghe và Microphone">
+                        <i data-lucide="headphones" aria-hidden="true"></i>
+                        <span class="hide-sm">Test Thiết bị</span>
+                    </button>
+
+                    <button type="button" class="btn-topbar-icon" id="theme-toggle-btn" aria-label="Chuyển đổi giao diện Sáng hoặc Tối">
+                        <i data-lucide="sun" class="sun-icon" aria-hidden="true"></i>
+                        <i data-lucide="moon" class="moon-icon" aria-hidden="true"></i>
+                    </button>
+
+                    <button type="button" class="user-chip" id="btn-user-history" aria-label="Xem hồ sơ và lịch sử luyện đề">
+                        <span class="user-avatar" id="topbar-target-badge">B2</span>
+                        <span class="user-chip-text hide-sm">
+                            <strong>Học viên VSTEP</strong>
+                            <small id="header-completed-count">0 đề đã làm</small>
+                        </span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Content Landmark -->
+            <main id="main-content" class="app-main" tabindex="-1">
+
+                <!-- =========================================================
+                     VIEW 1: BENTO DASHBOARD (#/dashboard)
+                     ========================================================= -->
+                <section id="dashboard-view" class="view-section" aria-labelledby="dash-heading">
+                    <div class="page-header-row">
+                        <div>
+                            <span class="eyebrow-badge">
+                                <i data-lucide="compass" aria-hidden="true"></i> Bảng điều khiển cá nhân hóa
+                            </span>
+                            <h1 id="dash-heading">Tổng quan lộ trình luyện thi VSTEP</h1>
+                            <p class="page-subtitle">Theo dõi điểm quy đổi thang 10, năng lực 4 kỹ năng và tiếp tục lộ trình chinh phục chứng chỉ của bạn.</p>
+                        </div>
+                        <div class="header-cta-group">
+                            <a href="#/practice" class="btn btn-secondary">
+                                <i data-lucide="book-open" aria-hidden="true"></i> Mở kho đề
+                            </a>
+                            <a href="#/mock" class="btn btn-primary">
+                                <i data-lucide="play" aria-hidden="true"></i> Thi thử 4 kỹ năng
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Bento Grid Row 1: Continue Learning + Target Settings + KPI Tiles -->
+                    <div class="bento-grid">
+                        <!-- Span 7: Smart Resume / Next Recommended Action -->
+                        <div class="bento-card bento-span-7 bento-featured" id="dash-continue-card">
+                            <div class="featured-content">
+                                <span class="status-tag tag-primary" id="dash-recommend-badge">
+                                    <i data-lucide="zap" aria-hidden="true"></i> Gợi ý hôm nay
+                                </span>
+                                <h2 id="dash-recommend-title">Bắt đầu bài luyện tập đầu tiên của bạn</h2>
+                                <p id="dash-recommend-desc">Làm thử một đề Đọc hoặc Nghe có chấm điểm tự động thang 10 VSTEP để hệ thống xác định trình độ nền (B1/B2/C1) cho bạn.</p>
+                                <div class="featured-actions">
+                                    <a href="#/exam/listening/1" class="btn btn-primary" id="dash-recommend-cta">
+                                        <i data-lucide="arrow-right" aria-hidden="true"></i> Làm Đề Nghe số 01
+                                    </a>
+                                    <button type="button" class="btn btn-ghost" id="btn-quick-15m">
+                                        <i data-lucide="timer" aria-hidden="true"></i> Luyện nhanh 1 Part (15 phút)
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="featured-metric-ring" aria-hidden="true">
+                                <div class="ring-inner">
+                                    <span class="ring-big" id="dash-est-band-short">--</span>
+                                    <span class="ring-sub">Ước tính</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Span 5: Target Band & Exam Date Config -->
+                        <div class="bento-card bento-span-5">
+                            <div class="card-head-between">
+                                <h3 class="card-title"><i data-lucide="target" aria-hidden="true"></i> Mục tiêu chứng chỉ</h3>
+                                <span class="countdown-pill" id="dash-exam-countdown">Chưa đặt ngày thi</span>
+                            </div>
+                            <div class="goal-form-grid">
+                                <div class="field-group">
+                                    <label for="select-target-band">Bậc mục tiêu cần đạt</label>
+                                    <select id="select-target-band" class="pro-select">
+                                        <option value="B1">Bậc 3 — B1 (4.0 – 5.5 điểm)</option>
+                                        <option value="B2" selected>Bậc 4 — B2 (6.0 – 8.0 điểm)</option>
+                                        <option value="C1">Bậc 5 — C1 (8.5 – 10.0 điểm)</option>
+                                    </select>
+                                </div>
+                                <div class="field-group">
+                                    <label for="input-exam-date">Ngày dự thi dự kiến</label>
+                                    <input type="date" id="input-exam-date" class="pro-input">
+                                </div>
+                            </div>
+                            <div class="goal-gap-banner" id="dash-goal-gap-text">
+                                Cần đạt trung bình <strong>6.0/10</strong> trên 4 kỹ năng để đạt chuẩn Bậc 4 (B2).
+                            </div>
+                        </div>
+
+                        <!-- 4 Skill Progress Bento Cards -->
+                        <div class="bento-card bento-span-3 skill-bento listening" data-goto-skill="listening" role="button" tabindex="0">
+                            <div class="skill-bento-head">
+                                <div class="skill-icon-box listening"><i data-lucide="headphones" aria-hidden="true"></i></div>
+                                <span class="mono-stat" id="dash-l-avg">--/10</span>
+                            </div>
+                            <h4>Nghe (Listening)</h4>
+                            <p class="muted-xs" id="dash-l-prog">0/15 đề hoàn thành • Offline Audio</p>
+                            <div class="mini-bar"><div class="mini-bar-fill listening" id="dash-l-bar" style="width:0%"></div></div>
+                        </div>
+
+                        <div class="bento-card bento-span-3 skill-bento reading" data-goto-skill="reading" role="button" tabindex="0">
+                            <div class="skill-bento-head">
+                                <div class="skill-icon-box reading"><i data-lucide="book-open" aria-hidden="true"></i></div>
+                                <span class="mono-stat" id="dash-r-avg">--/10</span>
+                            </div>
+                            <h4>Đọc (Reading)</h4>
+                            <p class="muted-xs" id="dash-r-prog">0/13 đề hoàn thành • Dịch từng câu</p>
+                            <div class="mini-bar"><div class="mini-bar-fill reading" id="dash-r-bar" style="width:0%"></div></div>
+                        </div>
+
+                        <div class="bento-card bento-span-3 skill-bento writing" data-goto-skill="writing" role="button" tabindex="0">
+                            <div class="skill-bento-head">
+                                <div class="skill-icon-box writing"><i data-lucide="pen-tool" aria-hidden="true"></i></div>
+                                <span class="mono-stat" id="dash-w-avg">--/10</span>
+                            </div>
+                            <h4>Viết (Writing)</h4>
+                            <p class="muted-xs" id="dash-w-prog">0/30 đề hoàn thành • Bài mẫu B2</p>
+                            <div class="mini-bar"><div class="mini-bar-fill writing" id="dash-w-bar" style="width:0%"></div></div>
+                        </div>
+
+                        <div class="bento-card bento-span-3 skill-bento speaking" data-goto-skill="speaking" role="button" tabindex="0">
+                            <div class="skill-bento-head">
+                                <div class="skill-icon-box speaking"><i data-lucide="mic" aria-hidden="true"></i></div>
+                                <span class="mono-stat" id="dash-s-avg">0 đề</span>
+                            </div>
+                            <h4>Nói (Speaking)</h4>
+                            <p class="muted-xs" id="dash-s-prog">0/54 đề hoàn thành • Thu âm WebAudio</p>
+                            <div class="mini-bar"><div class="mini-bar-fill speaking" id="dash-s-bar" style="width:0%"></div></div>
+                        </div>
+
+                        <!-- Analytics Charts Row -->
+                        <div class="bento-card bento-span-7">
+                            <div class="card-head-between">
+                                <h3 class="card-title"><i data-lucide="trending-up" aria-hidden="true"></i> Xu hướng điểm số gần đây</h3>
+                                <span class="muted-xs">Thang điểm 10 chuẩn VSTEP</span>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="score-trend-chart" aria-label="Biểu đồ xu hướng điểm số VSTEP qua các lần làm bài" role="img"></canvas>
+                                <div class="chart-empty-fallback" id="trend-chart-empty">
+                                    <i data-lucide="line-chart" aria-hidden="true"></i>
+                                    <p>Hoàn thành ít nhất 1 bài luyện đề để hiển thị biểu đồ tiến bộ theo thời gian.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bento-card bento-span-5">
+                            <div class="card-head-between">
+                                <h3 class="card-title"><i data-lucide="pie-chart" aria-hidden="true"></i> Phân bổ luyện tập 4 kỹ năng</h3>
+                                <span class="muted-xs" id="dash-total-attempts-lbl">0 lượt làm</span>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="skill-radar-chart" aria-label="Biểu đồ cân bằng luyện tập 4 kỹ năng" role="img"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 2: KHO LUYỆN ĐỀ (#/practice — app.luyenthivstep.vn/practice)
+                     ========================================================= -->
+                <section id="practice-view" class="view-section active" aria-labelledby="practice-heading">
+                    <div class="practice-hero-strip">
+                        <div class="practice-hero-copy">
+                            <span class="eyebrow-badge">
+                                <i data-lucide="check-check" aria-hidden="true"></i> Ngân hàng đề chuẩn cấu trúc Bộ GD&ĐT
+                            </span>
+                            <h1 id="practice-heading">Luyện đề VSTEP theo kỹ năng</h1>
+                            <p class="page-subtitle">Chọn luyện trọn vẹn từng kỹ năng hoặc chia nhỏ từng Part để khắc phục điểm yếu. Toàn bộ 45 bài Nghe đã tích hợp sẵn Audio nội bộ phát offline mượt mà.</p>
+                        </div>
+                        <div class="practice-hero-kpis">
+                            <div class="hero-kpi">
+                                <span class="hero-kpi-num" id="stat-total-exams">112</span>
+                                <span class="hero-kpi-lbl">Tổng bộ đề</span>
+                            </div>
+                            <div class="hero-kpi">
+                                <span class="hero-kpi-num text-success" id="stat-done-exams">0</span>
+                                <span class="hero-kpi-lbl">Đã hoàn thành</span>
+                            </div>
+                            <div class="hero-kpi">
+                                <span class="hero-kpi-num text-primary" id="stat-avg-score">--</span>
+                                <span class="hero-kpi-lbl">Điểm TB (Thang 10)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4 Compact Interactive Skill Cards -->
+                    <div class="skills-overview-grid" role="list" aria-label="Chọn nhanh kỹ năng luyện tập">
+                        <button type="button" class="skill-summary-card card-listening" data-skill-select="listening">
+                            <div class="skill-summary-top">
+                                <div class="skill-icon-box listening"><i data-lucide="headphones" aria-hidden="true"></i></div>
+                                <span class="skill-format-tag">3 Parts • 35 câu • 40p</span>
+                            </div>
+                            <h3>Đề thi NGHE (Listening)</h3>
+                            <p>Audio MP3 lưu sẵn offline, tuỳ chỉnh tốc độ phát, kèm Transcript & Bản dịch chi tiết.</p>
+                            <div class="skill-summary-footer">
+                                <span><strong id="listening-count">15</strong> đề (45 bài nghe)</span>
+                                <span class="skill-done-pill" id="listening-done-pill">0/15 đã làm</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="skill-summary-card card-reading" data-skill-select="reading">
+                            <div class="skill-summary-top">
+                                <div class="skill-icon-box reading"><i data-lucide="book-open" aria-hidden="true"></i></div>
+                                <span class="skill-format-tag">4 Parts • 40 câu • 60p</span>
+                            </div>
+                            <h3>Đề thi ĐỌC (Reading)</h3>
+                            <p>Chia đôi màn hình chuẩn phòng thi, rê chuột dịch từng câu & giải thích đúng/sai từng ý.</p>
+                            <div class="skill-summary-footer">
+                                <span><strong id="reading-count">13</strong> đề (52 bài đọc)</span>
+                                <span class="skill-done-pill" id="reading-done-pill">0/13 đã làm</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="skill-summary-card card-writing" data-skill-select="writing">
+                            <div class="skill-summary-top">
+                                <div class="skill-icon-box writing"><i data-lucide="pen-tool" aria-hidden="true"></i></div>
+                                <span class="skill-format-tag">2 Tasks • 60 phút</span>
+                            </div>
+                            <h3>Đề thi VIẾT (Writing)</h3>
+                            <p>Viết thư & Viết luận, lưu nháp tự động, chấm cấu trúc & luyện bài mẫu B2 cho mọi đề.</p>
+                            <div class="skill-summary-footer">
+                                <span><strong id="writing-count">30</strong> đề (60 bài viết)</span>
+                                <span class="skill-done-pill" id="writing-done-pill">0/30 đã làm</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="skill-summary-card card-speaking" data-skill-select="speaking">
+                            <div class="skill-summary-top">
+                                <div class="skill-icon-box speaking"><i data-lucide="mic" aria-hidden="true"></i></div>
+                                <span class="skill-format-tag">3 Parts • 12 phút</span>
+                            </div>
+                            <h3>Đề thi NÓI (Speaking)</h3>
+                            <p>Bấm giờ chuẩn bị 60s, thu âm trực tiếp kèm đo sóng âm, nghe lại & tải file ghi âm.</p>
+                            <div class="skill-summary-footer">
+                                <span><strong id="speaking-count">54</strong> đề (162 phần nói)</span>
+                                <span class="skill-done-pill" id="speaking-done-pill">0/54 đã làm</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Sticky Filter & Search Toolbar -->
+                    <div class="practice-toolbar" id="practice-list-anchor">
+                        <div class="skill-segmented" id="skill-filter-tabs" role="tablist" aria-label="Lọc theo kỹ năng">
+                            <button type="button" role="tab" aria-selected="true" class="seg-btn active" data-filter-cat="all">
+                                <i data-lucide="layers" aria-hidden="true"></i> Tất cả <span class="seg-count" id="tab-count-all">112</span>
+                            </button>
+                            <button type="button" role="tab" aria-selected="false" class="seg-btn" data-filter-cat="listening">
+                                <i data-lucide="headphones" aria-hidden="true"></i> Nghe <span class="seg-count" id="tab-count-listening">15</span>
+                            </button>
+                            <button type="button" role="tab" aria-selected="false" class="seg-btn" data-filter-cat="reading">
+                                <i data-lucide="book-open" aria-hidden="true"></i> Đọc <span class="seg-count" id="tab-count-reading">13</span>
+                            </button>
+                            <button type="button" role="tab" aria-selected="false" class="seg-btn" data-filter-cat="writing">
+                                <i data-lucide="pen-tool" aria-hidden="true"></i> Viết <span class="seg-count" id="tab-count-writing">30</span>
+                            </button>
+                            <button type="button" role="tab" aria-selected="false" class="seg-btn" data-filter-cat="speaking">
+                                <i data-lucide="mic" aria-hidden="true"></i> Nói <span class="seg-count" id="tab-count-speaking">54</span>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-filters-row">
+                            <div class="filter-field">
+                                <label for="select-part-scope">Phạm vi</label>
+                                <select id="select-part-scope" class="pro-select compact">
+                                    <option value="all">Full đề kỹ năng</option>
+                                    <option value="0">Chỉ Part / Task 1</option>
+                                    <option value="1">Chỉ Part / Task 2</option>
+                                    <option value="2">Chỉ Part 3</option>
+                                    <option value="3">Chỉ Part 4 (Đọc)</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-field">
+                                <label for="select-status-filter">Trạng thái</label>
+                                <select id="select-status-filter" class="pro-select compact">
+                                    <option value="all">Tất cả đề</option>
+                                    <option value="todo">Chưa làm</option>
+                                    <option value="done">Đã hoàn thành</option>
+                                    <option value="starred">Đã đánh dấu sao</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-field">
+                                <label for="select-sort-order">Sắp xếp</label>
+                                <select id="select-sort-order" class="pro-select compact">
+                                    <option value="id-asc">Mã đề (01 → cuối)</option>
+                                    <option value="id-desc">Mã đề (Mới nhất)</option>
+                                    <option value="low-score">Điểm thấp ưu tiên ôn</option>
+                                </select>
+                            </div>
+
+                            <div class="search-input-wrap">
+                                <label for="search-exam-input" class="sr-only">Tìm kiếm mã đề hoặc chủ đề</label>
+                                <i data-lucide="search" aria-hidden="true"></i>
+                                <input type="search" id="search-exam-input" class="pro-input search" placeholder="Tìm mã đề hoặc chủ đề (vd: Đề 01, music, crime)...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Exam Cards Grid -->
+                    <div class="exams-list-grid" id="exams-grid-container" aria-live="polite"></div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 3: PHÒNG THI THỬ 4 KỸ NĂNG (#/mock)
+                     ========================================================= -->
+                <section id="mock-view" class="view-section" aria-labelledby="mock-heading">
+                    <div class="page-header-row">
+                        <div>
+                            <span class="eyebrow-badge">
+                                <i data-lucide="shield-check" aria-hidden="true"></i> Mô phỏng chuẩn phần mềm thi máy tính
+                            </span>
+                            <h1 id="mock-heading">Thi thử VSTEP Full 4 Kỹ năng</h1>
+                            <p class="page-subtitle">Trải nghiệm áp lực thời gian thực qua 4 bài thi liên tiếp (~172 phút): Nghe (40p) → Đọc (60p) → Viết (60p) → Nói (12p).</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-lg" id="btn-random-mock">
+                            <i data-lucide="shuffle" aria-hidden="true"></i> Sinh đề ngẫu nhiên & Vào phòng thi
+                        </button>
+                    </div>
+
+                    <div id="mock-session-summary" class="mock-summary-box" style="display: none;"></div>
+
+                    <div class="bento-grid">
+                        <div class="bento-card bento-span-8">
+                            <h3 class="card-title"><i data-lucide="sliders-horizontal" aria-hidden="true"></i> Cấu hình bộ đề ca thi thử</h3>
+                            <p class="muted-sm" style="margin-bottom: 1.25rem;">Tự chọn mã đề cho từng kỹ năng hoặc dùng nút Sinh đề ngẫu nhiên ở góc phải trên.</p>
+
+                            <div class="mock-selector-grid">
+                                <div class="field-group">
+                                    <label for="mock-select-listening"><i data-lucide="headphones" aria-hidden="true"></i> Phần 1: Nghe hiểu (40 phút)</label>
+                                    <select id="mock-select-listening" class="pro-select"></select>
+                                </div>
+                                <div class="field-group">
+                                    <label for="mock-select-reading"><i data-lucide="book-open" aria-hidden="true"></i> Phần 2: Đọc hiểu (60 phút)</label>
+                                    <select id="mock-select-reading" class="pro-select"></select>
+                                </div>
+                                <div class="field-group">
+                                    <label for="mock-select-writing"><i data-lucide="pen-tool" aria-hidden="true"></i> Phần 3: Viết bài luận (60 phút)</label>
+                                    <select id="mock-select-writing" class="pro-select"></select>
+                                </div>
+                                <div class="field-group">
+                                    <label for="mock-select-speaking"><i data-lucide="mic" aria-hidden="true"></i> Phần 4: Nói trực tiếp (12 phút)</label>
+                                    <select id="mock-select-speaking" class="pro-select"></select>
+                                </div>
+                            </div>
+
+                            <div class="mock-start-footer">
+                                <button type="button" class="btn btn-accent btn-lg" id="btn-start-custom-mock">
+                                    <i data-lucide="play-circle" aria-hidden="true"></i> Bắt đầu ca thi với bộ đề đã chọn
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bento-card bento-span-4">
+                            <h3 class="card-title"><i data-lucide="clipboard-check" aria-hidden="true"></i> Quy chuẩn chấm điểm VSTEP</h3>
+                            <ul class="clean-check-list">
+                                <li>
+                                    <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                                    <div><strong>Thang điểm 10 chuẩn:</strong> Điểm trung bình cộng 4 kỹ năng làm tròn đến <code>0.5</code>.</div>
+                                </li>
+                                <li>
+                                    <i data-lucide="award" aria-hidden="true"></i>
+                                    <div><strong>Bậc 3 (B1):</strong> Từ <code>4.0</code> đến <code>5.5</code> điểm.</div>
+                                </li>
+                                <li>
+                                    <i data-lucide="award" aria-hidden="true"></i>
+                                    <div><strong>Bậc 4 (B2):</strong> Từ <code>6.0</code> đến <code>8.0</code> điểm.</div>
+                                </li>
+                                <li>
+                                    <i data-lucide="award" aria-hidden="true"></i>
+                                    <div><strong>Bậc 5 (C1):</strong> Từ <code>8.5</code> đến <code>10.0</code> điểm.</div>
+                                </li>
+                            </ul>
+                            <button type="button" class="btn btn-secondary full-w" id="btn-mock-device-check" style="margin-top: auto;">
+                                <i data-lucide="headphones" aria-hidden="true"></i> Kiểm tra Loa & Micro trước khi thi
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 4: SỔ TAY TỪ VỰNG & FLASHCARDS (#/notebook)
+                     ========================================================= -->
+                <section id="notebook-view" class="view-section" aria-labelledby="notebook-heading">
+                    <div class="page-header-row">
+                        <div>
+                            <span class="eyebrow-badge">
+                                <i data-lucide="sparkles" aria-hidden="true"></i> Ôn tập chủ động Active Recall
+                            </span>
+                            <h1 id="notebook-heading">Sổ tay từ vựng & Cụm từ B1–C1</h1>
+                            <p class="page-subtitle">Lưu lại từ mới ngay khi đang làm đề Đọc/Nghe hoặc tự thêm cụm từ học thuật để ôn luyện bằng thẻ lật Flashcard.</p>
+                        </div>
+                        <div class="header-cta-group">
+                            <button type="button" class="btn btn-secondary" id="btn-seed-b2-vocab">
+                                <i data-lucide="plus-circle" aria-hidden="true"></i> Nạp bộ từ vựng cốt lõi B2
+                            </button>
+                            <button type="button" class="btn btn-primary" id="btn-open-add-vocab">
+                                <i data-lucide="plus" aria-hidden="true"></i> Thêm từ mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Flashcard Interactive Player -->
+                    <div class="flashcard-stage-card" id="flashcard-stage-wrap">
+                        <div class="flashcard-stage-header">
+                            <span class="muted-sm" id="flashcard-counter-text">Thẻ 0 / 0</span>
+                            <span class="muted-xs">Nhấn vào thẻ hoặc phím Space để lật mặt sau</span>
+                        </div>
+                        <div class="flashcard-3d" id="flashcard-card" role="button" tabindex="0" aria-label="Thẻ từ vựng Flashcard - nhấn để lật nghĩa tiếng Việt">
+                            <div class="flashcard-inner" id="flashcard-inner">
+                                <div class="flashcard-face flashcard-front">
+                                    <span class="fc-hint">THUẬT NGỮ TIẾNG ANH</span>
+                                    <h2 id="fc-front-term">Chưa có từ vựng</h2>
+                                    <p id="fc-front-context" class="fc-context">Nhấn "Nạp bộ từ vựng cốt lõi B2" hoặc bôi đen từ mới trong bài đọc để lưu vào sổ tay.</p>
+                                </div>
+                                <div class="flashcard-face flashcard-back">
+                                    <span class="fc-hint">NGHĨA TIẾNG VIỆT & GHI CHÚ</span>
+                                    <h3 id="fc-back-meaning">--</h3>
+                                    <p id="fc-back-example" class="fc-context"></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flashcard-controls">
+                            <button type="button" class="btn btn-secondary" id="btn-fc-prev" aria-label="Thẻ trước">
+                                <i data-lucide="chevron-left" aria-hidden="true"></i> Trước
+                            </button>
+                            <button type="button" class="btn btn-ghost" id="btn-fc-speak" aria-label="Nghe phát âm tiếng Anh">
+                                <i data-lucide="volume-2" aria-hidden="true"></i> Phát âm
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="btn-fc-next" aria-label="Thẻ tiếp theo">
+                                Tiếp <i data-lucide="chevron-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Saved Vocabulary Table/Grid -->
+                    <div class="bento-card" style="margin-top: 1.5rem;">
+                        <div class="card-head-between" style="margin-bottom: 1rem;">
+                            <h3 class="card-title"><i data-lucide="list" aria-hidden="true"></i> Danh sách từ đã lưu</h3>
+                            <input type="search" id="vocab-search-input" class="pro-input compact" placeholder="Lọc từ vựng..." aria-label="Lọc danh sách từ vựng">
+                        </div>
+                        <div id="vocab-list-container" class="vocab-grid"></div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 5: LỊCH SỬ LÀM BÀI & SAO LƯU (#/history)
+                     ========================================================= -->
+                <section id="history-view" class="view-section" aria-labelledby="history-heading">
+                    <div class="page-header-row">
+                        <div>
+                            <span class="eyebrow-badge">
+                                <i data-lucide="database" aria-hidden="true"></i> Lưu trữ cục bộ an toàn
+                            </span>
+                            <h1 id="history-heading">Lịch sử làm bài & Quản lý dữ liệu</h1>
+                            <p class="page-subtitle">Xem lại chi tiết điểm số từng lần nộp bài hoặc xuất file sao lưu tiến độ sang thiết bị khác.</p>
+                        </div>
+                        <div class="header-cta-group">
+                            <button type="button" class="btn btn-secondary" id="btn-export-data">
+                                <i data-lucide="download" aria-hidden="true"></i> Xuất sao lưu (.json)
+                            </button>
+                            <label class="btn btn-secondary" for="input-import-data" style="cursor: pointer;">
+                                <i data-lucide="upload" aria-hidden="true"></i> Khôi phục dữ liệu
+                            </label>
+                            <input type="file" id="input-import-data" accept="application/json" class="sr-only">
+                            <button type="button" class="btn btn-danger-outline" id="btn-clear-history">
+                                <i data-lucide="trash-2" aria-hidden="true"></i> Xóa lịch sử
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-label">Tổng lượt nộp bài</span>
+                            <strong class="kpi-value" id="kpi-total-attempts">0</strong>
+                            <span class="kpi-sub" id="kpi-unique-done">0/112 bộ đề đã luyện</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Điểm Nghe trung bình</span>
+                            <strong class="kpi-value text-listening" id="kpi-avg-listening">--</strong>
+                            <span class="kpi-sub">Thang điểm 10 VSTEP</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Điểm Đọc trung bình</span>
+                            <strong class="kpi-value text-primary" id="kpi-avg-reading">--</strong>
+                            <span class="kpi-sub">Thang điểm 10 VSTEP</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Năng lực quy đổi</span>
+                            <strong class="kpi-value text-success" id="kpi-est-band">Chưa đủ dữ liệu</strong>
+                            <span class="kpi-sub">B1: 4.0–5.5 • B2: 6.0–8.0 • C1: 8.5+</span>
+                        </div>
+                    </div>
+
+                    <div class="bento-card">
+                        <div class="card-head-between" style="margin-bottom: 1rem;">
+                            <h3 class="card-title"><i data-lucide="clock" aria-hidden="true"></i> Nhật ký bài làm chi tiết</h3>
+                            <select id="history-skill-filter" class="pro-select compact" aria-label="Lọc lịch sử theo kỹ năng">
+                                <option value="all">Tất cả kỹ năng</option>
+                                <option value="listening">Nghe (Listening)</option>
+                                <option value="reading">Đọc (Reading)</option>
+                                <option value="writing">Viết (Writing)</option>
+                                <option value="speaking">Nói (Speaking)</option>
+                            </select>
+                        </div>
+                        <div id="history-items-container" class="history-items-container"></div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 6: DISTRACTION-FREE EXAM ROOM (#/exam/:cat/:id)
+                     ========================================================= -->
+                <section id="exam-view" class="view-section" aria-label="Phòng làm bài thi">
+                    <div id="mock-stepper-bar" class="mock-stepper-bar" style="display: none;"></div>
+
+                    <div class="exam-header">
+                        <div class="header-left">
+                            <button type="button" class="btn-back" id="btn-exam-back">
+                                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                                <span>Thoát phòng thi</span>
+                            </button>
+                            <div class="exam-info">
+                                <div class="exam-title-line">
+                                    <h2 id="exam-current-title">Luyện đề Đọc mã số 01</h2>
+                                    <span id="exam-current-id" class="badge">#READING-1</span>
+                                    <span id="exam-mode-badge" class="badge badge-mode">Luyện đề</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="header-right">
+                            <!-- Reading Comfort Text Size Switcher -->
+                            <div class="text-size-control hide-sm" role="group" aria-label="Cỡ chữ bài thi">
+                                <button type="button" class="size-btn" data-font-scale="0.92" title="Thu nhỏ cỡ chữ" aria-label="Cỡ chữ nhỏ">A-</button>
+                                <button type="button" class="size-btn active" data-font-scale="1" title="Cỡ chữ chuẩn" aria-label="Cỡ chữ mặc định">A</button>
+                                <button type="button" class="size-btn" data-font-scale="1.12" title="Phóng to cỡ chữ" aria-label="Cỡ chữ lớn">A+</button>
+                            </div>
+
+                            <!-- Quick Save Vocab Button -->
+                            <button type="button" class="btn-toggle-tool" id="btn-exam-save-vocab" title="Lưu từ vựng mới vào Sổ tay">
+                                <i data-lucide="bookmark-plus" aria-hidden="true"></i>
+                                <span class="hide-md">Lưu từ</span>
+                            </button>
+
+                            <div class="exam-dynamic-actions" id="exam-action-buttons"></div>
+                        </div>
+                    </div>
+
+                    <div class="exam-workspace" id="exam-workspace-layout"></div>
+                </section>
+
+            </main>
+
+            <!-- Mobile Bottom Navigation Bar (<= 5 items, iOS Safe-Area compliant) -->
+            <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Điều hướng di động">
+                <a href="#/dashboard" class="mob-nav-item" data-nav="dashboard">
+                    <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="#/practice" class="mob-nav-item active" data-nav="practice">
+                    <i data-lucide="book-open-check" aria-hidden="true"></i>
+                    <span>Luyện đề</span>
+                </a>
+                <a href="#/mock" class="mob-nav-item" data-nav="mock">
+                    <i data-lucide="monitor-play" aria-hidden="true"></i>
+                    <span>Thi thử</span>
+                </a>
+                <a href="#/notebook" class="mob-nav-item" data-nav="notebook">
+                    <i data-lucide="bookmark-check" aria-hidden="true"></i>
+                    <span>Từ vựng</span>
+                </a>
+                <a href="#/history" class="mob-nav-item" data-nav="history">
+                    <i data-lucide="history" aria-hidden="true"></i>
+                    <span>Lịch sử</span>
+                </a>
+            </nav>
+
         </div>
     </div>
 
-    <!-- Sentence Tooltip -->
-    <div class="sentence-tooltip" id="sentence-tooltip"></div>
+    <!-- =====================================================================
+         SLIDE-OVER DRAWER (Transcript / Translation / Writing B2 Guide)
+         ===================================================================== -->
+    <div class="offcanvas-scrim" id="offcanvas-panel" role="dialog" aria-modal="true" aria-labelledby="offcanvas-title" aria-hidden="true">
+        <div class="offcanvas-sheet">
+            <div class="offcanvas-header">
+                <h3 id="offcanvas-title">Bản dịch tiếng Việt</h3>
+                <button type="button" class="icon-close-btn" id="offcanvas-close-btn" aria-label="Đóng bảng tra cứu">
+                    <i data-lucide="x" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="offcanvas-body" id="offcanvas-body-content"></div>
+        </div>
+    </div>
 
-    <!-- Custom Script -->
+    <!-- =====================================================================
+         ACCESSIBLE NATIVE DIALOG 1: DEVICE CHECK (SPEAKER & MIC)
+         ===================================================================== -->
+    <dialog class="pro-dialog" id="device-modal" aria-labelledby="device-modal-title">
+        <div class="dialog-header">
+            <h3 id="device-modal-title"><i data-lucide="sliders" aria-hidden="true"></i> Kiểm tra Tai nghe & Microphone</h3>
+            <button type="button" class="icon-close-btn" id="device-modal-close" aria-label="Đóng hộp thoại kiểm tra thiết bị">
+                <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="dialog-body">
+            <div class="device-block">
+                <h4>1. Kiểm tra Loa / Tai nghe (Listening)</h4>
+                <p class="muted-sm">Phát câu hướng dẫn chuẩn VSTEP để kiểm tra độ rõ của âm thanh đầu ra.</p>
+                <div class="device-actions-row">
+                    <button type="button" class="btn btn-secondary" id="btn-test-speaker">
+                        <i data-lucide="volume-2" aria-hidden="true"></i> Phát âm thanh mẫu
+                    </button>
+                    <span id="speaker-test-status" class="device-status">Sẵn sàng kiểm tra</span>
+                </div>
+            </div>
+
+            <div class="device-block">
+                <h4>2. Kiểm tra Microphone (Speaking)</h4>
+                <p class="muted-sm">Thu thử giọng nói trong 5 giây, quan sát thanh cường độ âm thanh và nghe lại.</p>
+                <div class="mic-level-bar-wrap" aria-hidden="true">
+                    <div class="mic-level-bar-fill" id="mic-test-level"></div>
+                </div>
+                <div class="device-actions-row">
+                    <button type="button" class="btn btn-danger" id="btn-test-mic-start">
+                        <i data-lucide="mic" aria-hidden="true"></i> Thu thử 5 giây
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="btn-test-mic-stop" style="display: none;">
+                        <i data-lucide="square" aria-hidden="true"></i> Dừng thu
+                    </button>
+                    <span id="mic-test-status" class="device-status">Chưa kiểm tra</span>
+                </div>
+                <div id="mic-test-playback" class="device-playback-slot"></div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- =====================================================================
+         ACCESSIBLE NATIVE DIALOG 2: ADD VOCABULARY TO NOTEBOOK
+         ===================================================================== -->
+    <dialog class="pro-dialog" id="vocab-modal" aria-labelledby="vocab-modal-title">
+        <div class="dialog-header">
+            <h3 id="vocab-modal-title"><i data-lucide="bookmark-plus" aria-hidden="true"></i> Lưu vào Sổ tay từ vựng</h3>
+            <button type="button" class="icon-close-btn" id="vocab-modal-close" aria-label="Đóng hộp thoại thêm từ vựng">
+                <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <form id="vocab-form" class="dialog-body">
+            <div class="field-group">
+                <label for="vocab-input-term">Từ vựng / Cụm từ tiếng Anh <span class="req">*</span></label>
+                <input type="text" id="vocab-input-term" class="pro-input" required placeholder="Ví dụ: take steps to address...">
+            </div>
+            <div class="field-group">
+                <label for="vocab-input-meaning">Nghĩa tiếng Việt <span class="req">*</span></label>
+                <input type="text" id="vocab-input-meaning" class="pro-input" required placeholder="Ví dụ: thực hiện các bước để giải quyết...">
+            </div>
+            <div class="field-group">
+                <label for="vocab-input-example">Câu ví dụ / Ngữ cảnh (tuỳ chọn)</label>
+                <textarea id="vocab-input-example" class="pro-input" rows="2" placeholder="Ví dụ: Governments should take steps to address this issue."></textarea>
+            </div>
+            <div class="dialog-footer">
+                <button type="button" class="btn btn-ghost" id="vocab-btn-cancel">Hủy</button>
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="check" aria-hidden="true"></i> Lưu từ vựng
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Hover Sentence Translation Tooltip -->
+    <div class="sentence-tooltip" id="sentence-tooltip" role="tooltip"></div>
+
+    <!-- Non-blocking Toast Notification Stack -->
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+    <!-- Application Script -->
     <script src="static/js/app.js"></script>
 </body>
 </html>

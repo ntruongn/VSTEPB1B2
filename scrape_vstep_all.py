@@ -10,7 +10,7 @@ CDP_URL = "http://localhost:9222"
 DATA_DIR = os.path.abspath("./extracted_data")
 
 # Setup output folders
-for cat in ["reading", "listening", "writing", "speaking"]:
+for cat in ["reading", "listening", "writing", "speaking", "audio"]:
     os.makedirs(os.path.join(DATA_DIR, cat), exist_ok=True)
 
 def clean_text(text):
@@ -214,9 +214,17 @@ async def scrape_test(browser_context, category, test_id):
             "speaking": "lam-bai-noi"
         }
         
-        url = f"https://luyenthivstep.vn/luyen-de/{url_map[category]}/{test_id}"
+        candidate_urls = [
+            f"https://app.luyenthivstep.vn/luyen-de/{url_map[category]}/{test_id}",
+            f"https://luyenthivstep.vn/luyen-de/{url_map[category]}/{test_id}",
+        ]
+        url = candidate_urls[0]
         print(f"[{category.capitalize()} {test_id}] Navigating to {url}...")
-        await page.goto(url, wait_until="load", timeout=30000)
+        resp = await page.goto(url, wait_until="load", timeout=30000)
+        if resp and resp.status >= 400:
+            url = candidate_urls[1]
+            print(f"[{category.capitalize()} {test_id}] Falling back to {url}...")
+            await page.goto(url, wait_until="load", timeout=30000)
         await asyncio.sleep(2)
         
         # Check login redirect
