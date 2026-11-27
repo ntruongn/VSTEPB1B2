@@ -32,6 +32,7 @@ def get_sorted_ids(category):
 @app.route("/notebook")
 @app.route("/history")
 @app.route("/dashboard")
+@app.route("/writing-studio")
 def index():
     return render_template("index.html")
 

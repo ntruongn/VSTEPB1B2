@@ -50,6 +50,11 @@
                     <span>Luyện đề kỹ năng</span>
                     <span class="nav-count-badge" id="nav-badge-total">112</span>
                 </a>
+                <a href="#/writing-studio" class="sidebar-link" data-nav="writing-studio">
+                    <i data-lucide="pen-line" aria-hidden="true"></i>
+                    <span>Kho Viết B1–B2</span>
+                    <span class="nav-count-badge subtle" id="nav-badge-writing-studio">60</span>
+                </a>
                 <a href="#/mock" class="sidebar-link" data-nav="mock">
                     <i data-lucide="monitor-play" aria-hidden="true"></i>
                     <span>Thi thử 4 kỹ năng</span>
@@ -352,6 +357,25 @@
                         </button>
                     </div>
 
+                    <!-- Writing Studio Quick Access Banner -->
+                    <div class="writing-studio-promo" id="writing-studio-promo">
+                        <div class="ws-promo-copy">
+                            <span class="status-tag tag-primary">
+                                <i data-lucide="sparkles" aria-hidden="true"></i> Tích hợp mới • VSTEP Writing B1–B2
+                            </span>
+                            <h3>Kho 60 đề Viết có Bài mẫu B1 &amp; B2, Từ vựng nâng cấp &amp; Sổ tay Mẫu câu khung</h3>
+                            <p>Bao gồm 30 đề Thư/Email (Part 1), 30 đề Luận (Part 2) kèm dịch từng câu tiếng Việt, so sánh từ vựng B1 → B2, luyện gợi nhớ câu và bộ ôn Mẫu câu khung.</p>
+                        </div>
+                        <div class="ws-promo-actions">
+                            <a href="#/writing-studio/p2" class="btn btn-primary">
+                                <i data-lucide="pen-line" aria-hidden="true"></i> Mở Kho Viết B1–B2
+                            </a>
+                            <a href="#/writing-studio/patterns" class="btn btn-secondary">
+                                <i data-lucide="layers" aria-hidden="true"></i> Sổ tay Mẫu câu
+                            </a>
+                        </div>
+                    </div>
+
                     <!-- Sticky Filter & Search Toolbar -->
                     <div class="practice-toolbar" id="practice-list-anchor">
                         <div class="skill-segmented" id="skill-filter-tabs" role="tablist" aria-label="Lọc theo kỹ năng">
@@ -622,6 +646,13 @@
                 </section>
 
                 <!-- =========================================================
+                     VIEW 5B: WRITING STUDIO B1-B2 (#/writing-studio)
+                     ========================================================= -->
+                <section id="writing-studio-view" class="view-section" aria-labelledby="ws-heading">
+                    <div id="writing-studio-root"></div>
+                </section>
+
+                <!-- =========================================================
                      VIEW 6: DISTRACTION-FREE EXAM ROOM (#/exam/:cat/:id)
                      ========================================================= -->
                 <section id="exam-view" class="view-section" aria-label="Phòng làm bài thi">
@@ -781,6 +812,21 @@
         </form>
     </dialog>
 
+    <!-- =====================================================================
+         ACCESSIBLE NATIVE DIALOG 3: PATTERN TRAINER QUICK REFERENCE
+         ===================================================================== -->
+    <dialog class="pro-dialog pro-dialog-wide" id="pattern-modal" aria-labelledby="pattern-modal-title">
+        <div class="dialog-header">
+            <h3 id="pattern-modal-title"><i data-lucide="layers" aria-hidden="true"></i> Sổ tay Mẫu câu khung VSTEP / IELTS</h3>
+            <button type="button" class="icon-close-btn" id="pattern-modal-close" aria-label="Đóng sổ tay mẫu câu">
+                <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="dialog-body" style="padding:0;">
+            <iframe id="pattern-modal-iframe" class="ws-trainer-frame" title="Sổ tay mẫu câu khung"></iframe>
+        </div>
+    </dialog>
+
     <!-- Hover Sentence Translation Tooltip -->
     <div class="sentence-tooltip" id="sentence-tooltip" role="tooltip"></div>
 
@@ -789,5 +835,6 @@
 
     <!-- Application Script -->
     <script src="static/js/app.js"></script>
+    <script src="static/js/writing_studio.js"></script>
 </body>
 </html>

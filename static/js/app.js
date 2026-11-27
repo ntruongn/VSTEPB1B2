@@ -268,7 +268,12 @@ document.addEventListener("DOMContentLoaded", () => {
         vocabForm: document.getElementById("vocab-form"),
         vocabInputTerm: document.getElementById("vocab-input-term"),
         vocabInputMeaning: document.getElementById("vocab-input-meaning"),
-        vocabInputExample: document.getElementById("vocab-input-example")
+        vocabInputExample: document.getElementById("vocab-input-example"),
+
+        writingStudioView: document.getElementById("writing-studio-view"),
+        patternModal: document.getElementById("pattern-modal"),
+        patternModalClose: document.getElementById("pattern-modal-close"),
+        patternModalIframe: document.getElementById("pattern-modal-iframe")
     };
 
     // =========================================================================
@@ -338,7 +343,19 @@ document.addEventListener("DOMContentLoaded", () => {
         if (elements.dashboardView.classList.contains("active")) {
             renderDashboardCharts();
         }
+        window.VSTEPWritingStudio?.onThemeChange?.(next);
+        syncIframeTheme(elements.patternModalIframe, next);
     });
+
+    function syncIframeTheme(iframe, theme) {
+        if (!iframe || !iframe.contentWindow) return;
+        try {
+            iframe.contentWindow.document.documentElement.setAttribute("data-theme", theme);
+            if (typeof iframe.contentWindow.onThemeChange === "function") {
+                iframe.contentWindow.onThemeChange(theme);
+            }
+        } catch (e) {}
+    }
 
     function getHistory() { return readJSON(STORAGE_KEYS.HISTORY, []); }
     function getStarredMap() { return readJSON(STORAGE_KEYS.STARRED, {}); }
@@ -765,8 +782,13 @@ document.addEventListener("DOMContentLoaded", () => {
             elements.mockView,
             elements.notebookView,
             elements.historyView,
+            elements.writingStudioView,
             elements.examView
-        ].forEach(v => v.classList.remove("active"));
+        ].forEach(v => v?.classList.remove("active"));
+
+        if (viewName !== "writing-studio") {
+            window.VSTEPWritingStudio?.onLeave?.();
+        }
 
         if (viewName !== "exam") {
             stopExamTimer();
@@ -805,6 +827,9 @@ document.addEventListener("DOMContentLoaded", () => {
             updateNavActive("history");
             refreshAllMetricsUI();
             renderHistoryList();
+        } else if (viewName === "writing-studio") {
+            elements.writingStudioView?.classList.add("active");
+            updateNavActive("writing-studio");
         } else if (viewName === "exam") {
             elements.examView.classList.add("active");
             updateNavActive(state.mockSession && state.mockSession.active ? "mock" : "practice");
@@ -821,6 +846,7 @@ document.addEventListener("DOMContentLoaded", () => {
             else if (path.endsWith("/mock") || path.endsWith("/exam")) hash = "#/mock";
             else if (path.endsWith("/notebook")) hash = "#/notebook";
             else if (path.endsWith("/history")) hash = "#/history";
+            else if (path.endsWith("/writing-studio")) hash = "#/writing-studio";
             else hash = "#/practice";
         }
 
@@ -828,6 +854,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (hash === "#/mock") { showView("mock"); return; }
         if (hash === "#/notebook") { showView("notebook"); return; }
         if (hash === "#/history") { showView("history"); return; }
+        if (hash.startsWith("#/writing-studio") && window.VSTEPWritingStudio) {
+            showView("writing-studio");
+            await window.VSTEPWritingStudio.handleRoute(hash);
+            return;
+        }
 
         const practiceMatch = hash.match(/^#\/(?:practice|list)(?:\/([a-z]+))?$/);
         if (practiceMatch) {
@@ -1311,6 +1342,8 @@ document.addEventListener("DOMContentLoaded", () => {
             settings: getSettings(),
             history: getHistory(),
             drafts: getWritingDrafts(),
+            studioDrafts: readJSON("vstep_studio_drafts_v1", {}),
+            studioDone: readJSON("vstep_studio_done_v1", {}),
             starred: getStarredMap(),
             vocab: getVocabList()
         };
@@ -1334,6 +1367,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const parsed = JSON.parse(text);
             if (Array.isArray(parsed.history)) writeJSON(STORAGE_KEYS.HISTORY, parsed.history);
             if (parsed.drafts) writeJSON(STORAGE_KEYS.DRAFTS, parsed.drafts);
+            if (parsed.studioDrafts) writeJSON("vstep_studio_drafts_v1", parsed.studioDrafts);
+            if (parsed.studioDone) writeJSON("vstep_studio_done_v1", parsed.studioDone);
             if (parsed.starred) writeJSON(STORAGE_KEYS.STARRED, parsed.starred);
             if (Array.isArray(parsed.vocab)) writeJSON(STORAGE_KEYS.VOCAB, parsed.vocab);
             if (parsed.settings) writeJSON(STORAGE_KEYS.SETTINGS, parsed.settings);
@@ -1981,6 +2016,12 @@ document.addEventListener("DOMContentLoaded", () => {
         btnGuide.innerHTML = `<i data-lucide="book-marked" aria-hidden="true"></i> <span class="hide-md">Bài mẫu B2</span>`;
         elements.examActionButtons.appendChild(btnGuide);
 
+        const btnPatterns = document.createElement("button");
+        btnPatterns.type = "button";
+        btnPatterns.className = "btn-toggle-tool";
+        btnPatterns.innerHTML = `<i data-lucide="layers" aria-hidden="true"></i> <span class="hide-md">Mẫu câu khung</span>`;
+        elements.examActionButtons.appendChild(btnPatterns);
+
         elements.examWorkspace.innerHTML = `
             <div class="workspace-panel" id="writing-prompt-panel" style="flex: 0.44;">
                 <h3 class="panel-title">Đề Bài & Dàn Ý Gợi Ý</h3>
@@ -2257,6 +2298,14 @@ document.addEventListener("DOMContentLoaded", () => {
             btnGuide.onclick = e => {
                 const body = `${guide.typeLabel}\n\nDÀN Ý ĐỀ XUẤT:\n${guide.outline.map((o, i) => `${i + 1}. ${o}`).join("\n")}\n\nBÀI VIẾT MẪU B2 THAM KHẢO:\n${guide.sample}`;
                 openOffcanvas(body, `Dàn ý & Bài mẫu B2 — Task ${taskIdx + 1}`, e.currentTarget);
+            };
+            btnPatterns.onclick = e => {
+                const lower = (partData.question || "").toLowerCase();
+                let pType = "opinion";
+                if (/(cause|reason).*(solution|measure|solve|deal with|address)/i.test(lower)) pType = "problem-solution";
+                else if (/advantage.*disadvantage|benefit.*drawback|positive.*negative/i.test(lower)) pType = "advantages-disadvantages";
+                else if (/both views|some people think.*others/i.test(lower)) pType = "discussion";
+                openPatternModal(pType, e.currentTarget);
             };
 
             const minWords = taskIdx === 0 ? 120 : 250;
@@ -3299,6 +3348,49 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
     elements.btnTestMicStop.addEventListener("click", stopDeviceMicTest);
+
+    function openPatternModal(patternType = "advantages-disadvantages", triggerEl = null) {
+        if (!elements.patternModal || !elements.patternModalIframe) return;
+        const targetSrc = `static/writing/pattern-trainer.html?type=${encodeURIComponent(patternType)}`;
+        if (elements.patternModalIframe.getAttribute("src") !== targetSrc) {
+            elements.patternModalIframe.setAttribute("src", targetSrc);
+        } else {
+            try {
+                elements.patternModalIframe.contentWindow?.selectEssayType?.(patternType);
+            } catch (e) {}
+        }
+        elements.patternModalIframe.onload = () => {
+            syncIframeTheme(elements.patternModalIframe, document.documentElement.getAttribute("data-theme") || "light");
+        };
+        openDialog(elements.patternModal, triggerEl);
+    }
+
+    elements.patternModalClose?.addEventListener("click", () => closeDialog(elements.patternModal));
+
+    window.VSTEPPortal = {
+        escapeHtml,
+        showToast,
+        getFirstLetterHint,
+        diffWords,
+        syncIframeTheme,
+        openPatternModal,
+        getTheme: () => document.documentElement.getAttribute("data-theme") || "light",
+        addVocabItem: (term, meaning, example = "") => {
+            const cleanTerm = (term || "").trim();
+            const cleanMeaning = (meaning || "").trim();
+            if (!cleanTerm || !cleanMeaning) return false;
+            const list = getVocabList();
+            if (list.some(x => x.term.toLowerCase() === cleanTerm.toLowerCase())) {
+                showToast(`"${cleanTerm}" đã có trong Sổ tay từ vựng.`, "info");
+                return false;
+            }
+            list.unshift({ term: cleanTerm, meaning: cleanMeaning, example });
+            writeJSON(STORAGE_KEYS.VOCAB, list);
+            elements.navBadgeVocab.textContent = list.length;
+            showToast(`Đã lưu "${cleanTerm}" vào Sổ tay từ vựng!`, "success");
+            return true;
+        }
+    };
 
     // =========================================================================
     // INIT
